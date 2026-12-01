@@ -258,7 +258,7 @@ export function FeesSection({ services }: { services: Service[] }) {
                   <li key={i} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-emerald-600" />{i}</li>
                 ))}
               </ul>
-              <ButtonLink href={`/book?service=${s.slug}`} variant="secondary" className="mt-6">Book this service</ButtonLink>
+              <ButtonLink href={`/services#${s.slug}`} variant="secondary" className="mt-6">View &amp; buy</ButtonLink>
             </Card>
           ))}
         </div>

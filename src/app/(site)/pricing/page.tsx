@@ -4,6 +4,8 @@ import { ButtonLink, Card, Container, Notice, PageHero } from "@/components/ui";
 import { getPublicServices } from "@/lib/catalog";
 import { servicesEnabled } from "@/lib/env";
 import { formatPkr } from "@/lib/pricing";
+import { AddToCartButton } from "@/components/cart";
+import { isPurchasable } from "@/lib/orders";
 import { INTAKE_SERVICE_SLUG, REVIEW_SERVICE_SLUG } from "@/lib/cases";
 
 export const revalidate = 300;
@@ -24,7 +26,7 @@ export default async function PricingPage() {
           <section aria-labelledby="svc-fees">
             <h2 id="svc-fees" className="text-2xl font-extrabold text-navy-900">Consultancy services</h2>
             <ul className="mt-6 grid gap-6 md:grid-cols-2">{services.map((s) => (
-              <li key={s.id}><Card className="flex h-full flex-col"><h3 className="text-xl font-bold text-navy-900">{s.title}</h3><p className="mt-2 flex-1 text-muted">{s.summary}</p><div className="mt-4 flex items-center justify-between gap-3"><FeeLabel service={s} /><ButtonLink href={`/book?service=${s.slug}`} variant="secondary">Book</ButtonLink></div></Card></li>
+              <li key={s.id}><Card className="flex h-full flex-col"><h3 className="text-xl font-bold text-navy-900">{s.title}</h3><p className="mt-2 flex-1 text-muted">{s.summary}</p><div className="mt-4 flex flex-wrap items-center justify-between gap-3"><FeeLabel service={s} />{isPurchasable(s) ? <AddToCartButton slug={s.slug} /> : <ButtonLink href="/contact" variant="secondary">Request a quote</ButtonLink>}</div></Card></li>
             ))}</ul>
           </section>
         )}
@@ -38,7 +40,7 @@ export default async function PricingPage() {
         </section>
 
         <Notice tone="warn" title="Fees we do not charge or control">Government, embassy, biometric, courier and university application fees are set by those organisations and paid by you directly to them. They are never part of our fee. Paying us does not guarantee a visa, admission or scholarship.</Notice>
-        <p className="text-sm text-muted">Each step is paid online before it begins (cryptocurrency such as USDT via our payment partner) and is confirmed automatically once the payment completes. See our <a className="font-semibold underline" href="/refund-policy">Refund &amp; Cancellation Policy</a>.</p>
+        <p className="text-sm text-muted">All prices are in Pakistani Rupees (PKR) and include all our charges — there are no hidden fees. Pay securely online by debit/credit card, bank account or mobile wallet through Safepay. Services are delivered online; see our <a className="font-semibold underline" href="/service-delivery-policy">Service Delivery Policy</a> and <a className="font-semibold underline" href="/refund-policy">Refund &amp; Cancellation Policy</a>.</p>
       </Container>
       <FinalCta />
     </>

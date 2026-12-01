@@ -24,6 +24,8 @@ export const site = {
     youtube: clean(process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE),
   },
   registration: clean(process.env.NEXT_PUBLIC_BUSINESS_REGISTRATION),
+  /** Customer support hours (Pakistan time). */
+  hours: clean(process.env.NEXT_PUBLIC_SUPPORT_HOURS) || "Monday to Saturday, 10:00 am – 7:00 pm (PKT)",
   disclaimer:
     "Every journey is different. We help you understand the process — final visa decisions remain with the relevant authorities. 360 Consultancy does not guarantee any visa, job, work permit or immigration outcome.",
   nav: [

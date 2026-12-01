@@ -4,6 +4,8 @@ import { ButtonLink, Card, Container, Notice, PageHero } from "@/components/ui";
 import { getPublicServices } from "@/lib/catalog";
 import { servicesEnabled } from "@/lib/env";
 import { Clock } from "lucide-react";
+import { AddToCartButton, BuyNowButton } from "@/components/cart";
+import { isPurchasable } from "@/lib/orders";
 
 export const revalidate = 300;
 export const metadata: Metadata = { title: "Visa Services", description: "Clearly scoped visa guidance, document review and application assistance — with inclusions, exclusions and fees stated up front.", alternates: { canonical: "/services" } };
@@ -31,6 +33,7 @@ export default async function ServicesPage() {
                 </div>
                 <div className="text-right">
                   {enabled && <FeeLabel service={s} />}
+                  {enabled && <p className="mt-1 text-xs font-semibold text-muted">PKR · one-time fee · delivered online</p>}
                   {s.duration_minutes && <p className="mt-1 flex items-center justify-end gap-1.5 text-sm font-semibold text-navy-800"><Clock className="size-4 text-gold-600" />{s.duration_minutes} minutes</p>}
                 </div>
               </div>
@@ -40,7 +43,7 @@ export default async function ServicesPage() {
               </div>
               <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
                 <p className="max-w-xl text-xs leading-relaxed text-muted">{s.refund_terms} Government and embassy fees are separate. Our fee does not guarantee approval.</p>
-                <div className="flex flex-wrap gap-3"><ButtonLink variant="secondary" href="/wizard">Check eligibility</ButtonLink><ButtonLink href={`/book?service=${s.slug}`}>Book consultation</ButtonLink></div>
+                <div className="flex flex-wrap gap-3"><ButtonLink variant="secondary" href="/wizard">Check eligibility</ButtonLink>{enabled && isPurchasable(s) ? <><AddToCartButton slug={s.slug} /><BuyNowButton slug={s.slug} /></> : <ButtonLink href={`/contact`}>Request a quote</ButtonLink>}</div>
               </div>
             </Card>
           ))}

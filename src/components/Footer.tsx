@@ -1,4 +1,4 @@
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Clock, Lock, Mail, MapPin, Phone } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { whatsappLink, site } from "@/lib/site";
@@ -61,8 +61,10 @@ export function Footer() {
             <h2 className="text-sm font-bold uppercase tracking-wider text-white">Policies</h2>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li><Link href="/privacy" className="text-navy-200 transition hover:text-gold-300">Privacy Policy</Link></li>
-              <li><Link href="/terms" className="text-navy-200 transition hover:text-gold-300">Terms of Service</Link></li>
-              <li><Link href="/refund-policy" className="text-navy-200 transition hover:text-gold-300">Refund &amp; Cancellation</Link></li>
+              <li><Link href="/terms" className="text-navy-200 transition hover:text-gold-300">Terms &amp; Conditions</Link></li>
+              <li><Link href="/refund-policy" className="text-navy-200 transition hover:text-gold-300">Refund &amp; Cancellation Policy</Link></li>
+              <li><Link href="/service-delivery-policy" className="text-navy-200 transition hover:text-gold-300">Service Delivery Policy</Link></li>
+              <li><Link href="/contact" className="text-navy-200 transition hover:text-gold-300">Customer Support</Link></li>
               <li><Link href="/accessibility" className="text-navy-200 transition hover:text-gold-300">Accessibility</Link></li>
               <li><CookiePrefsButton className="text-navy-200 transition hover:text-gold-300" /></li>
             </ul>
@@ -75,6 +77,7 @@ export function Footer() {
                 {c.phone && <li className="flex gap-3"><Phone className="mt-0.5 size-4 shrink-0 text-gold-400" /><a href={`tel:${c.phone.replace(/\s/g, "")}`} className="hover:text-gold-300">{c.phone}</a></li>}
                 {c.email && <li className="flex gap-3"><Mail className="mt-0.5 size-4 shrink-0 text-gold-400" /><a href={`mailto:${c.email}`} className="break-all hover:text-gold-300">{c.email}</a></li>}
                 {c.address && <li className="flex gap-3"><MapPin className="mt-0.5 size-4 shrink-0 text-gold-400" /><span>{c.address}</span></li>}
+                <li className="flex gap-3"><Clock className="mt-0.5 size-4 shrink-0 text-gold-400" /><span>{site.hours}</span></li>
                 {wa && <li><a href={wa} target="_blank" rel="noopener noreferrer" className="font-semibold text-gold-300 hover:underline">Chat on WhatsApp</a></li>}
               </ul>
             ) : (
@@ -83,7 +86,12 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 border-t border-white/10 pt-6 text-xs leading-relaxed text-navy-200">
+        <div className="mt-10 flex flex-wrap items-center gap-3 border-t border-white/10 pt-6 text-xs text-navy-200">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-white"><Lock className="size-4 text-gold-400" aria-hidden /> Secure payments by Safepay</span>
+          {["Visa", "Mastercard", "UnionPay", "Bank account", "Mobile wallets"].map((m) => <span key={m} className="rounded-md border border-white/20 px-2 py-1 font-semibold text-white">{m}</span>)}
+          <span>All prices in PKR</span>
+        </div>
+        <div className="mt-6 text-xs leading-relaxed text-navy-200">
           <p className="max-w-3xl">{site.disclaimer}</p>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <p>© {new Date().getFullYear()} {site.name}. All rights reserved.{site.registration && <> Registration: {site.registration}.</>}</p>

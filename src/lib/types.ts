@@ -468,3 +468,29 @@ export interface University {
   sort_order: number;
 }
 export interface UniversityFilter { q?: string; country?: string; level?: string; publishedOnly?: boolean }
+
+// ── Service orders (cart → checkout → Safepay) ──
+export type OrderStatus = "pending" | "paid" | "failed" | "cancelled" | "refunded";
+export interface OrderItem { slug: string; title: string; fee_pkr: number }
+export interface Order {
+  id: string;
+  reference: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  city: string;
+  destination: string;
+  notes: string;
+  items: OrderItem[];
+  total_pkr: number;
+  currency: "PKR";
+  status: OrderStatus;
+  provider: "safepay";
+  provider_env: string;
+  tracker: string | null;
+  provider_ref: string | null;
+  terms_accepted_at: string;
+  paid_at: string | null;
+  created_at: string;
+  updated_at: string;
+}

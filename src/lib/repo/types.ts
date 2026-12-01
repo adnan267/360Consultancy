@@ -45,6 +45,27 @@ export interface NewBookingRow {
   fee_pkr: number;
 }
 
+export interface NewOrderRow {
+  reference: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  city: string;
+  destination: string;
+  notes: string;
+  items: import("../types").OrderItem[];
+  total_pkr: number;
+  provider_env: string;
+  terms_accepted_at: string;
+}
+
+export interface OrderPatch {
+  status?: import("../types").OrderStatus;
+  tracker?: string | null;
+  provider_ref?: string | null;
+  paid_at?: string | null;
+}
+
 export interface PaymentPatch {
   status?: Payment["status"];
   bank_reference?: string | null;
@@ -150,6 +171,13 @@ export interface Repo {
 
   appendAudit(entry: AuditEntry): Promise<void>;
   listAudit(opts?: { bookingId?: string; caseId?: string; limit?: number }): Promise<AuditEntry[]>;
+
+  // ── service orders (Safepay checkout) ──
+  insertOrder(row: NewOrderRow): Promise<import("../types").Order>; // throws DuplicateReferenceError
+  getOrderByReference(reference: string): Promise<import("../types").Order | null>;
+  getOrderByTracker(tracker: string): Promise<import("../types").Order | null>;
+  updateOrder(id: string, patch: OrderPatch): Promise<import("../types").Order | null>;
+  listOrders(opts: { limit: number; offset: number }): Promise<{ rows: import("../types").Order[]; total: number }>;
 
   insertLead(row: NewLeadRow): Promise<Lead>;
   listLeads(opts: { limit: number; offset: number }): Promise<{ rows: Lead[]; total: number }>;

@@ -20,6 +20,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         </div>
         <nav aria-label="Admin" className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-1 md:flex-col md:overflow-visible md:pb-0">
           <AdminNavLink href="/admin" exact>Dashboard</AdminNavLink>
+          {can(session.role, "payment:verify") && <AdminNavLink href="/admin/orders">Online orders</AdminNavLink>}
           <AdminNavLink href="/admin/bookings">Bookings</AdminNavLink>
           {can(session.role, "case:view") && <AdminNavLink href="/admin/cases">Cases</AdminNavLink>}
           {can(session.role, "lead:view") && <AdminNavLink href="/admin/leads">Leads</AdminNavLink>}

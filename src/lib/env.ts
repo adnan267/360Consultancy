@@ -70,3 +70,22 @@ export function nowPaymentsConfig() {
     apiBase: process.env.NOWPAYMENTS_API_BASE?.trim() || "https://api.nowpayments.io",
   };
 }
+
+/**
+ * Safepay (cards, bank accounts, wallets — PKR). Enabled only when both keys are set.
+ * SAFEPAY_ENVIRONMENT=sandbox (default) uses Safepay's test environment; "production" takes real money.
+ */
+export function safepayConfig(): { env: "sandbox" | "production"; apiKey: string; secretKey: string; intent: string; apiBase: string; checkoutBase: string } | null {
+  const apiKey = process.env.SAFEPAY_API_KEY?.trim();
+  const secretKey = process.env.SAFEPAY_SECRET_KEY?.trim();
+  if (!apiKey || !secretKey) return null;
+  const env = process.env.SAFEPAY_ENVIRONMENT?.trim().toLowerCase() === "production" ? "production" : "sandbox";
+  return {
+    env,
+    apiKey,
+    secretKey,
+    intent: process.env.SAFEPAY_INTENT?.trim() || "CYBERSOURCE",
+    apiBase: env === "production" ? "https://api.getsafepay.com" : "https://sandbox.api.getsafepay.com",
+    checkoutBase: env === "production" ? "https://getsafepay.com/embedded/" : "https://sandbox.api.getsafepay.com/embedded/",
+  };
+}

@@ -18,3 +18,12 @@ export function generateCaseReference(): string {
   for (let i = 0; i < 8; i++) out += ALPHABET[randomInt(ALPHABET.length)];
   return `CASE-${out}`;
 }
+
+/** Server-generated order reference, e.g. ORD-7K3M9QXD2P. 10 random chars: also acts as the confirmation-page key. */
+export function generateOrderReference(): string {
+  let out = "";
+  for (let i = 0; i < 10; i++) out += ALPHABET[randomInt(ALPHABET.length)];
+  return `ORD-${out}`;
+}
+
+export const ORDER_REF_PATTERN = /^ORD-[A-HJKMNP-Z2-9]{10}$/;
