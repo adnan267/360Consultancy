@@ -700,6 +700,33 @@ export class SupabaseRepo implements Repo {
     fail(error, "setSettings");
   }
 
+  async insertOrder(row: import("./types").NewOrderRow) {
+    const { data, error } = await db().from("orders").insert(row).select("*").single();
+    if (error && (error as { code?: string }).code === "23505") throw new DuplicateReferenceError();
+    fail(error, "insertOrder");
+    return data as import("../types").Order;
+  }
+  async getOrderByReference(reference: string) {
+    const { data, error } = await db().from("orders").select("*").eq("reference", reference).maybeSingle();
+    fail(error, "getOrderByReference");
+    return (data as import("../types").Order | null) ?? null;
+  }
+  async getOrderByTracker(tracker: string) {
+    const { data, error } = await db().from("orders").select("*").eq("tracker", tracker).maybeSingle();
+    fail(error, "getOrderByTracker");
+    return (data as import("../types").Order | null) ?? null;
+  }
+  async updateOrder(id: string, patch: import("./types").OrderPatch) {
+    const { data, error } = await db().from("orders").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", id).select("*").maybeSingle();
+    fail(error, "updateOrder");
+    return (data as import("../types").Order | null) ?? null;
+  }
+  async listOrders(o: { limit: number; offset: number }) {
+    const { data, error, count } = await db().from("orders").select("*", { count: "exact" }).order("created_at", { ascending: false }).range(o.offset, o.offset + o.limit - 1);
+    fail(error, "listOrders");
+    return { rows: (data ?? []) as import("../types").Order[], total: count ?? 0 };
+  }
+
   async hitRateLimit(key: string, limit: number, windowSeconds: number) {
     const { data, error } = await db().rpc("rate_limit_hit", { p_key: key, p_limit: limit, p_window_seconds: windowSeconds });
     if (error) {

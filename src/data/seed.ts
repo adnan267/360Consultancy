@@ -9,7 +9,7 @@ import type { Country, Service } from "@/lib/types";
  * ALL FEES BELOW ARE PROPOSED, NOT CONFIRMED by the business owner.
  */
 const REFUND_PLACEHOLDER =
-  "Refund and cancellation conditions are set out in the Refund and Cancellation Policy (draft — pending owner approval).";
+  "Full refund if cancelled before work begins or if we do not deliver the service. See our Refund & Cancellation Policy for details.";
 
 export const SEED_SERVICES: Service[] = [
   {

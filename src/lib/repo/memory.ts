@@ -548,6 +548,33 @@ export class MemoryRepo implements Repo {
     Object.assign(this.settings, values);
   }
 
+  orders: import("../types").Order[] = [];
+  async insertOrder(row: import("./types").NewOrderRow) {
+    if (this.orders.some((o) => o.reference === row.reference)) throw new DuplicateReferenceError();
+    const now = new Date().toISOString();
+    const o: import("../types").Order = { id: crypto.randomUUID(), ...row, items: row.items.map((x) => ({ ...x })), currency: "PKR", status: "pending", provider: "safepay", tracker: null, provider_ref: null, paid_at: null, created_at: now, updated_at: now };
+    this.orders.push(o);
+    return structuredClone(o);
+  }
+  async getOrderByReference(reference: string) {
+    const o = this.orders.find((x) => x.reference === reference);
+    return o ? structuredClone(o) : null;
+  }
+  async getOrderByTracker(tracker: string) {
+    const o = this.orders.find((x) => x.tracker === tracker);
+    return o ? structuredClone(o) : null;
+  }
+  async updateOrder(id: string, patch: import("./types").OrderPatch) {
+    const o = this.orders.find((x) => x.id === id);
+    if (!o) return null;
+    Object.assign(o, patch, { updated_at: new Date().toISOString() });
+    return structuredClone(o);
+  }
+  async listOrders(opts: { limit: number; offset: number }) {
+    const all = [...this.orders].sort((a, b) => b.created_at.localeCompare(a.created_at));
+    return { rows: all.slice(opts.offset, opts.offset + opts.limit).map((o) => structuredClone(o)), total: all.length };
+  }
+
   async hitRateLimit(key: string, limit: number, windowSeconds: number) {
     const now = Date.now();
     const cur = this.limits.get(key);

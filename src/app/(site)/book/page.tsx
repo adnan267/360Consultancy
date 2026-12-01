@@ -46,6 +46,13 @@ export default async function BookPage() {
           )}
         </div>
         <aside className="space-y-4">
+          {servicesEnabled() && (
+            <Card className="p-6">
+              <h2 className="text-lg font-extrabold text-navy-900">Prefer to pay now?</h2>
+              <p className="mt-2 text-sm text-muted">Choose a service, add it to your cart and pay securely by card, bank account or wallet with Safepay. We contact you within 1 business day.</p>
+              <ButtonLink href="/pricing" className="mt-4 w-full">Choose a service</ButtonLink>
+            </Card>
+          )}
           <Notice tone="info" title="Pay before each step">No work starts and no appointment is booked until the fee for that step is paid and confirmed.</Notice>
           <Notice tone="warn" title="No guarantees">We provide guidance only. Final visa decisions remain with the relevant authorities.</Notice>
         </aside>

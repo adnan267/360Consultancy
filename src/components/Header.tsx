@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { CartButton } from "./cart";
 import { buttonClass, cx } from "./ui";
 
 type L = { href: string; label: string };
@@ -98,6 +99,7 @@ export function Header({ portal = false }: { portal?: boolean }) {
 
         <div className="flex items-center gap-2">
           {portal && <Link href="/portal" className="hidden whitespace-nowrap px-2 text-sm font-semibold text-navy-800 hover:text-navy-600 xl:inline">Client portal</Link>}
+          <CartButton />
           <Link href="/book" className={buttonClass("primary", "max-sm:hidden whitespace-nowrap px-4")}>
             <CalendarDays className="size-4" aria-hidden /> Book Consultation
           </Link>
