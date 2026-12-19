@@ -256,3 +256,23 @@ describe("R2 document storage", () => {
     }
   });
 });
+
+describe("email providers", () => {
+  it("parses sender addresses and selects Gmail only with full credentials", async () => {
+    const { parseSender, getEmailProvider } = await import("@/lib/email");
+    expect(parseSender('360 Consultancy <admin@360consultancy.pk>')).toEqual({ name: "360 Consultancy", email: "admin@360consultancy.pk" });
+    expect(parseSender("admin@360consultancy.pk")).toEqual({ email: "admin@360consultancy.pk" });
+    const keep = { ...process.env };
+    try {
+      process.env.EMAIL_PROVIDER = "gmail";
+      delete process.env.GMAIL_USER;
+      delete process.env.GMAIL_APP_PASSWORD;
+      expect(getEmailProvider().name).toBe("disabled");
+      process.env.GMAIL_USER = "me@gmail.com";
+      process.env.GMAIL_APP_PASSWORD = "abcd efgh ijkl mnop";
+      expect(getEmailProvider().name).toBe("gmail");
+    } finally {
+      process.env = keep;
+    }
+  });
+});

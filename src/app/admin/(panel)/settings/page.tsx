@@ -19,7 +19,7 @@ export default async function SettingsPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <h1 className="text-2xl font-extrabold text-navy-900">Settings</h1>
-      {!providerOn && <Notice tone="warn">No email provider is connected yet (EMAIL_PROVIDER and RESEND_API_KEY). You can save addresses now, but no email will actually be sent until it is.</Notice>}
+      {!providerOn && <Notice tone="warn">No email provider is connected yet (EMAIL_PROVIDER plus RESEND_API_KEY, or GMAIL_USER and GMAIL_APP_PASSWORD). You can save addresses now, but no email will actually be sent until it is.</Notice>}
       <SettingsForm initial={settings} />
     </div>
   );

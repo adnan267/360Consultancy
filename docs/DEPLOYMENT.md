@@ -30,6 +30,15 @@ Optional / when verified: `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_PROVIDER=resend
 `LEADS_ENABLED`) are in `wrangler.jsonc` under `vars`; a value set in the dashboard replaces it. See `.env.example`.
 Changing a variable needs a redeploy.
 
+## Email (Gmail, no Resend)
+Receive: Cloudflare Email Routing forwards `admin@360consultancy.pk` to your Gmail.
+Send from Gmail: Gmail -> Settings -> Accounts -> Send mail as -> add `admin@360consultancy.pk` using SMTP `smtp.gmail.com`,
+port 587 (TLS), your Gmail address and a Google **App Password** (needs 2-step verification on).
+Send from the website: set secrets `EMAIL_PROVIDER=gmail`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `EMAIL_FROM="360 Consultancy <admin@360consultancy.pk>"`,
+`EMAIL_REPLY_TO=admin@360consultancy.pk`, `ADMIN_NOTIFY_EMAIL`. DNS: merge SPF into one record
+(`v=spf1 include:_spf.mx.cloudflare.net include:_spf.google.com ~all`) and add `_dmarc` TXT `v=DMARC1; p=none; rua=mailto:admin@360consultancy.pk`.
+Gmail allows roughly 500 messages per day for a free account.
+
 ## 4. Domain (360consultancy.pk)
 1. Add the domain to Cloudflare (Websites → Add a domain) and switch the nameservers at the .pk registrar.
 2. Worker → Settings → Domains & Routes → Add custom domain: `360consultancy.pk` and `www.360consultancy.pk`.

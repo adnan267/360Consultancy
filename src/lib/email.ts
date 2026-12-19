@@ -49,6 +49,38 @@ class ResendProvider implements EmailProvider {
   }
 }
 
+/** Splits `Name <addr@x.com>` or a bare address into worker-mailer's { name, email } shape. */
+export function parseSender(from: string): { name?: string; email: string } {
+  const m = from.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
+  return m ? { name: m[1].trim() || undefined, email: m[2].trim() } : { email: from.trim() };
+}
+
+/**
+ * Gmail SMTP (smtp.gmail.com:465) through Cloudflare's TCP sockets, authenticated with a Gmail App Password.
+ * Active when EMAIL_PROVIDER=gmail and GMAIL_USER + GMAIL_APP_PASSWORD are set. Gmail only lets the From address be
+ * your Gmail address or an alias added under Gmail -> Settings -> Accounts -> "Send mail as"; anything else is rewritten.
+ * Loaded lazily because it needs the Workers runtime (`cloudflare:sockets`).
+ */
+class GmailProvider implements EmailProvider {
+  readonly name = "gmail";
+  constructor(private user: string, private appPassword: string, private from: string) {}
+  async send(msg: EmailMessage): Promise<SendResult> {
+    const from = parseSender(msg.from || this.from || this.user);
+    try {
+      const { WorkerMailer } = await import("worker-mailer");
+      const replyTo = process.env.EMAIL_REPLY_TO?.trim();
+      await WorkerMailer.send(
+        { host: "smtp.gmail.com", port: 465, secure: true, authType: "plain", credentials: { username: this.user, password: this.appPassword }, socketTimeoutMs: 10_000, responseTimeoutMs: 10_000 },
+        { from, to: msg.to, subject: msg.subject, text: msg.text, ...(replyTo ? { reply: replyTo } : {}) },
+      );
+      return { sent: true };
+    } catch (e) {
+      console.error("[email] gmail send failed:", e instanceof Error ? e.message : e);
+      return { sent: false, reason: e instanceof Error ? e.message.slice(0, 120) : "send failed" };
+    }
+  }
+}
+
 let testProvider: EmailProvider | null = null;
 export function setEmailProviderForTests(p: EmailProvider | null) {
   testProvider = p;
@@ -61,6 +93,9 @@ export function getEmailProvider(): EmailProvider {
   const from = process.env.EMAIL_FROM;
   // A sender may also come from admin settings at send time, so EMAIL_FROM is optional here.
   if (kind === "resend" && key) return new ResendProvider(key, from ?? "");
+  const gmailUser = process.env.GMAIL_USER?.trim();
+  const gmailPass = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, "");
+  if (kind === "gmail" && gmailUser && gmailPass) return new GmailProvider(gmailUser, gmailPass, from ?? "");
   return new DisabledProvider();
 }
 
