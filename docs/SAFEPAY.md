@@ -10,8 +10,8 @@ Services / Pricing → **Add to cart** (or **Buy now**) → `/cart` → `/checko
 * Admin: **Online orders** (`/admin/orders`). Refunds are issued from the Safepay dashboard.
 
 ## Setup
-1. Run migration `supabase/migrations/0027_orders_safepay.sql` in the Supabase SQL editor.
-2. Vercel → Project → Settings → Environment Variables:
+1. The `orders` table is part of `d1/migrations/0001_schema.sql` (nothing extra to run).
+2. Cloudflare → Worker → Settings → Variables and Secrets:
    * `SAFEPAY_ENVIRONMENT=sandbox` (switch to `production` after approval + live keys)
    * `SAFEPAY_API_KEY=sec_…` (public key) and `SAFEPAY_SECRET_KEY=…` (secret key) from the Safepay sandbox dashboard → Developer
    * `NEXT_PUBLIC_BUSINESS_ADDRESS=…` (required by Safepay — shown on Contact, footer and policies)

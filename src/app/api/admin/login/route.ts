@@ -1,4 +1,5 @@
 import { serializeSessionCookie, signSession, verifyPassword } from "@/lib/auth";
+import { tryBootstrapAdmin } from "@/lib/bootstrap-admin";
 import { getRepo, isDatabaseConfigured } from "@/lib/repo";
 import { bodyErrorResponse, clientIp, isSameOrigin, json, jsonError, readJson } from "@/lib/security";
 import { loginSchema } from "@/lib/validation";
@@ -25,7 +26,8 @@ export async function POST(req: Request) {
     return jsonError(429, "Too many attempts. Please wait 15 minutes and try again.");
   }
 
-  const admin = await repo.getAdminByEmail(email);
+  let admin = await repo.getAdminByEmail(email);
+  if (!admin) admin = await tryBootstrapAdmin(repo, email, password); // first run only; see lib/bootstrap-admin.ts
   const ok = await verifyPassword(password, admin?.is_active ? admin.password_hash : null);
   if (!admin || !admin.is_active || !ok) {
     await repo.appendAudit({ booking_id: null, actor_id: null, actor_label: "anonymous", action: "admin_login_failed", from_value: null, to_value: null, meta: { ip } });

@@ -7,7 +7,7 @@ import { Clock } from "lucide-react";
 import { AddToCartButton, BuyNowButton } from "@/components/cart";
 import { isPurchasable } from "@/lib/orders";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Visa Services", description: "Clearly scoped visa guidance, document review and application assistance — with inclusions, exclusions and fees stated up front.", alternates: { canonical: "/services" } };
 
 export default async function ServicesPage() {

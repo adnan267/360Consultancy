@@ -8,7 +8,7 @@ import { getRepo, isDatabaseConfigured } from "@/lib/repo";
 import { BOOKING_STATUS_LABEL, BOOKING_STATUSES } from "@/lib/types";
 
 export default async function Dashboard() {
-  if (!isDatabaseConfigured()) return <Notice tone="warn" title="Database not configured">Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to use the dashboard.</Notice>;
+  if (!isDatabaseConfigured()) return <Notice tone="warn" title="Database not configured">Bind the D1 database as DB in wrangler.jsonc to use the dashboard.</Notice>;
   const repo = getRepo();
   const [stats, recent, services, caseStats] = await Promise.all([repo.getStats(), repo.listBookings({ limit: 8, offset: 0 }), repo.listServices(), repo.getCaseStats()]);
   const warnings: string[] = [];

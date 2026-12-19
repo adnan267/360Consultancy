@@ -7,7 +7,7 @@ import { servicesEnabled } from "@/lib/env";
 import { formatPkr } from "@/lib/pricing";
 import { site } from "@/lib/site";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Service Delivery Policy", description: "How and when 360 Consultancy delivers each service after payment.", alternates: { canonical: "/service-delivery-policy" } };
 
 export default async function ServiceDeliveryPolicy() {

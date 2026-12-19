@@ -6,7 +6,7 @@ import { getDestinationCountries } from "@/lib/catalog";
 import { getCountryContent } from "@/data/countries";
 import { Flag } from "@/components/Flag";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Countries & Destinations", description: "General visa guidance and official source links for popular destinations.", alternates: { canonical: "/countries" } };
 
 export default async function CountriesPage() {

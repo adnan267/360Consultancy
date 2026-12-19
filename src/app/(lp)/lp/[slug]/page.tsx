@@ -11,7 +11,7 @@ import { leadsEnabled } from "@/lib/env";
 import { countryLanding, getPublicLanding, listPublicLandingSlugs } from "@/lib/landing";
 import { whatsappLink } from "@/lib/site";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
 
 async function resolve(slug: string) {

@@ -5,7 +5,7 @@ import { Container, PageHero } from "@/components/ui";
 
 export const metadata: Metadata = { title: "FAQs", description: "Straight answers about our visa guidance services, fees and payment.", alternates: { canonical: "/faq" } };
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export default async function FaqPage() {
   const FAQS = await getPublicFaqs();

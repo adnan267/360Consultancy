@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "360consultancy",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "360consultancy" }],
+
+  // Database: create a D1 database named 360consultancy-db in the Cloudflare dashboard, then paste its ID below.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "360consultancy-db",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "d1/migrations"
+    }
+  ],
+
+  // Private bucket for client documents (never public): create an R2 bucket named 360consultancy-docs.
+  "r2_buckets": [{ "binding": "DOCS", "bucket_name": "360consultancy-docs" }],
+
+  // Non-secret settings. Secrets (SESSION_SECRET, RESEND_API_KEY, SAFEPAY_*, NOWPAYMENTS_*, ...) are added in the
+  // dashboard under Settings -> Variables and Secrets, not here.
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://360consultancy.pk",
+    "SERVICES_ENABLED": "false",
+    "PORTAL_ENABLED": "false",
+    "LEADS_ENABLED": "false"
+  }
+}

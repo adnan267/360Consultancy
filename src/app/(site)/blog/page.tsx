@@ -4,7 +4,7 @@ import { FinalCta } from "@/components/sections";
 import { Card, Container, PageHero } from "@/components/ui";
 import { getPublishedPosts } from "@/lib/cms";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Blog", description: "Practical guides on studying, travelling and applying abroad from 360 Consultancy.", alternates: { canonical: "/blog" } };
 
 export default async function BlogPage() {

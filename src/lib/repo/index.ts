@@ -1,11 +1,10 @@
 import bcrypt from "bcryptjs";
-import { supabaseConfig } from "../env";
 import { MemoryRepo } from "./memory";
-import { SupabaseRepo } from "./supabase";
+import { D1Repo, d1Configured } from "./d1";
 import type { Repo } from "./types";
 
 let override: Repo | null = null;
-let supa: Repo | null = null;
+let d1repo: Repo | null = null;
 
 /** Tests inject an in-memory repo here. */
 export function setRepoForTests(r: Repo | null) {
@@ -30,15 +29,15 @@ function devMemory(): MemoryRepo {
 }
 
 export function isDatabaseConfigured(): boolean {
-  return override !== null || devMemoryEnabled() || supabaseConfig() !== null;
+  return override !== null || devMemoryEnabled() || d1Configured();
 }
 
 /** Throws if no database is configured; callers that can degrade should check isDatabaseConfigured() first. */
 export function getRepo(): Repo {
   if (override) return override;
   if (devMemoryEnabled()) return devMemory();
-  if (!supabaseConfig()) throw new Error("Database is not configured");
-  return (supa ??= new SupabaseRepo());
+  if (!d1Configured()) throw new Error("Database is not configured");
+  return (d1repo ??= new D1Repo());
 }
 
 export { MemoryRepo };

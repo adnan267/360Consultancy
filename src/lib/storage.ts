@@ -1,5 +1,4 @@
-import { serviceDb } from "./repo/supabase";
-import { supabaseConfig } from "./env";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { devMemoryEnabled } from "./repo";
 
 /** Private document storage. Files are only ever served through authenticated API routes. */
@@ -9,24 +8,57 @@ export interface FileStorage {
   remove(path: string): Promise<void>;
 }
 
-const BUCKET = "case-documents";
+/** The slice of the Cloudflare R2 bucket binding that we use. */
+export interface R2BucketLike {
+  put(key: string, value: Uint8Array, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
+  get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null>;
+  delete(key: string): Promise<void>;
+}
 
-class SupabaseStorage implements FileStorage {
+let testBucket: R2BucketLike | null = null;
+/** Tests inject an in-memory bucket here. */
+export function setBucketForTests(b: R2BucketLike | null) {
+  testBucket = b;
+}
+function bucket(): R2BucketLike | null {
+  if (testBucket) return testBucket;
+  try {
+    return ((getCloudflareContext().env as unknown as { DOCS?: R2BucketLike }).DOCS) ?? null;
+  } catch {
+    return null; // not running on Cloudflare
+  }
+}
+
+/** Case documents live in a private Cloudflare R2 bucket (binding `DOCS`); there is no public URL for it. */
+class R2Storage implements FileStorage {
+  private b(): R2BucketLike {
+    const b = bucket();
+    if (!b) throw new Error("Storage is not configured");
+    return b;
+  }
   async put(path: string, bytes: Uint8Array, mime: string) {
-    const { error } = await serviceDb().storage.from(BUCKET).upload(path, bytes, { contentType: mime, upsert: false });
-    if (error) {
-      console.error("[storage] put", error.message);
+    try {
+      await this.b().put(path, bytes, { httpMetadata: { contentType: mime } });
+    } catch (e) {
+      console.error("[storage] put", e instanceof Error ? e.message : e);
       throw new Error("Storage error");
     }
   }
   async get(path: string) {
-    const { data, error } = await serviceDb().storage.from(BUCKET).download(path);
-    if (error || !data) return null;
-    return new Uint8Array(await data.arrayBuffer());
+    try {
+      const obj = await this.b().get(path);
+      return obj ? new Uint8Array(await obj.arrayBuffer()) : null;
+    } catch (e) {
+      console.error("[storage] get", e instanceof Error ? e.message : e);
+      return null;
+    }
   }
   async remove(path: string) {
-    const { error } = await serviceDb().storage.from(BUCKET).remove([path]);
-    if (error) console.error("[storage] remove", error.message);
+    try {
+      await this.b().delete(path);
+    } catch (e) {
+      console.error("[storage] remove", e instanceof Error ? e.message : e);
+    }
   }
 }
 
@@ -50,11 +82,11 @@ export function setStorageForTests(s: FileStorage | null) {
   override = s;
 }
 export function isStorageConfigured() {
-  return override !== null || devMemoryEnabled() || supabaseConfig() !== null;
+  return override !== null || devMemoryEnabled() || bucket() !== null;
 }
 export function getStorage(): FileStorage {
   if (override) return override;
   if (devMemoryEnabled()) return (gs.__devStore ??= new MemoryStorage());
-  if (!supabaseConfig()) throw new Error("Storage is not configured");
-  return (real ??= new SupabaseStorage());
+  if (!bucket()) throw new Error("Storage is not configured");
+  return (real ??= new R2Storage());
 }

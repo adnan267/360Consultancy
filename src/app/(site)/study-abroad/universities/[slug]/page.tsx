@@ -7,7 +7,7 @@ import { ApplyCta, Fact, NoGuarantee, OfficialLink, VerifiedNote } from "@/compo
 import { Container, PageHero } from "@/components/ui";
 import { getStudyDestination, getStudyScholarships, getUniversity, LEVEL_LABEL } from "@/lib/study";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const u = await getUniversity((await params).slug);
   if (!u) return {};

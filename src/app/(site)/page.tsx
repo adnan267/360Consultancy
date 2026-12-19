@@ -11,7 +11,7 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const [services, countries, scholarships, evisa, visaFree] = await Promise.all([getPublicServices(), getDestinationCountries(), getPublicScholarships(), getDirectoryCountries("evisa"), getDirectoryCountries("visa-free")]);

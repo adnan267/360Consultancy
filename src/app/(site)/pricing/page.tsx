@@ -8,7 +8,7 @@ import { AddToCartButton } from "@/components/cart";
 import { isPurchasable } from "@/lib/orders";
 import { INTAKE_SERVICE_SLUG, REVIEW_SERVICE_SLUG } from "@/lib/cases";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Pricing", description: "Our consultancy fees, what each includes, and which costs are paid to third parties.", alternates: { canonical: "/pricing" } };
 
 export default async function PricingPage() {

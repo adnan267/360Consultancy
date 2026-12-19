@@ -9,7 +9,7 @@ import { getReligious, RELIGIOUS_SUBCATEGORIES } from "@/data/religious";
 import { getPackages } from "@/lib/packages";
 import { whatsappLink } from "@/lib/site";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 export function generateStaticParams() {
   return RELIGIOUS_SUBCATEGORIES.map((s) => ({ section: s.slug }));
 }

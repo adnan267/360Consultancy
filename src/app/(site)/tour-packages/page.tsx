@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 const INCLUDES = ["Visa or entry-requirement guidance and document checklist", "Hotel options that match your budget", "Flight options and travel dates", "Airport transfers and local transport", "Sightseeing and activity ideas", "Travel insurance guidance"];
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export default async function TourPackagesPage() {
   const packages = await getPackages({ category: "tour" });

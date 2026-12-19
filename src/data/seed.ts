@@ -4,7 +4,7 @@ import type { Country, Service } from "@/lib/types";
  * Seed / fallback catalogue. The database is the source of truth for fees
  * (booking prices are ALWAYS read from the database, never from here).
  * These values are used only to render public pages when the database is not
- * yet configured, and are inserted by supabase/migrations/0002_seed.sql.
+ * yet configured, and are inserted by d1/migrations/0002_seed.sql.
  *
  * ALL FEES BELOW ARE PROPOSED, NOT CONFIRMED by the business owner.
  */

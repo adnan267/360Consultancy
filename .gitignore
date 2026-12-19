@@ -8,3 +8,7 @@ out
 next-env.d.ts
 .vercel
 coverage
+.open-next
+.wrangler
+.dev.vars
+cloudflare-env.d.ts

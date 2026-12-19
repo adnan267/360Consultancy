@@ -1,14 +1,15 @@
 # Operations
 
 ## Backups & recovery
-- Supabase Pro: enable daily backups / Point-in-Time Recovery. Free tier has no PITR — take manual dumps.
-- Manual logical backup (weekly at minimum before launch): `pg_dump "$SUPABASE_DB_URL" --no-owner -Fc -f backup-$(date +%F).dump` (connection string from Supabase → Settings → Database). Store encrypted, off-site.
-- Restore into a **new** project first to rehearse: `pg_restore --no-owner -d "$NEW_DB_URL" backup.dump`. Then re-run grants from `0001_init.sql` if needed. Rehearse once before launch.
+- D1 has automatic Time Travel: restore the database to any minute of the last 30 days (Paid plan) from the dashboard or `wrangler d1 time-travel restore`.
+- Manual export (weekly at minimum before launch): `npx wrangler d1 export DB --remote --output backup-$(date +%F).sql`. Store encrypted, off-site.
+- Rehearse a restore once before launch: create a scratch D1 database and run `wrangler d1 execute <name> --remote --file backup.sql`.
+- R2 documents are not covered by D1 Time Travel; copy the `360consultancy-docs` bucket periodically if the documents matter.
 - Backups contain customer personal data: encrypt and restrict access.
 
 ## Data retention
 `bookings.delete_after` defaults to 2 years (**placeholder — confirm with legal advice**). Purge completed/cancelled bookings past that date:
-`select public.purge_expired_bookings();` — run manually, or schedule with pg_cron (`select cron.schedule('purge-bookings','0 3 * * 0','select public.purge_expired_bookings()');`).
+Run in the D1 Console: `delete from bookings where delete_after < date('now') and status in ('completed','cancelled');`
 Audit rows are append-only; rows tied to a deleted booking keep no customer PII (notes are the only free text — avoid personal data in notes).
 
 ## Admin users
@@ -25,11 +26,11 @@ Create/reset: `npm run create-admin -- email role`. Roles: `admin` (everything) 
 - No automatic data-subject export/deletion tooling; do these manually in SQL.
 
 ## Leads and scholarships
-- Leads (`/admin/leads`) are retained per the migration default; run `select purge_expired_leads();` on a schedule (Supabase cron) once the retention period is decided.
+- Leads (`/admin/leads`) are retained per the migration default; run `delete from leads where delete_after < date('now');` in the D1 Console on a schedule once the retention period is decided.
 - Re-verify each scholarship and country fact against its official page before changing `last_verified`; records without verification cannot be published (DB constraint).
 
 ## Cases and documents
-- Run `select purge_expired_cases();` on a schedule once retention is decided (`cases.delete_after` is a 2-year placeholder). Also delete the matching files from the `case-documents` bucket — the SQL function removes rows only.
+- Run `delete from cases where delete_after is not null and delete_after < date('now');` in the D1 Console once retention is decided (`cases.delete_after` is a 2-year placeholder). Also delete the matching files from the R2 bucket `360consultancy-docs` — the SQL removes rows only.
 - Reset a client's password manually: update `clients.password_hash` with a bcrypt hash (cost 12) generated locally.
 - Document downloads by staff appear in the case timeline (`document_downloaded`).
 
@@ -47,7 +48,7 @@ Create/reset: `npm run create-admin -- email role`. Roles: `admin` (everything) 
 
 ## NOWPayments (migration 0012)
 1. In the NOWPayments dashboard create an API key and an IPN secret; set the IPN callback to `https://360consultancy.pk/api/webhooks/nowpayments` and add your USDT (TRC20) payout wallet.
-2. Set in Vercel: `NOWPAYMENTS_API_KEY`, `NOWPAYMENTS_IPN_SECRET`, optionally `NOWPAYMENTS_PRICE_CURRENCY` (`pkr`, or `usd` + `PKR_PER_USD`) and `NOWPAYMENTS_PAY_CURRENCY` (default empty = client chooses the coin). Redeploy.
+2. Set in Cloudflare (Worker → Settings → Variables and Secrets): `NOWPAYMENTS_API_KEY`, `NOWPAYMENTS_IPN_SECRET`, optionally `NOWPAYMENTS_PRICE_CURRENCY` (`pkr`, or `usd` + `PKR_PER_USD`) and `NOWPAYMENTS_PAY_CURRENCY` (default empty = client chooses the coin). Redeploy.
 3. Clients then see "Pay online" instead of bank details. Status `finished` + matching invoice id, amount and currency verifies the payment automatically (audit actor `provider:nowpayments`); anything else is left for manual review and emailed to admins.
 4. Test with a small real payment first (or NOWPayments sandbox via `NOWPAYMENTS_API_BASE=https://api-sandbox.nowpayments.io`).
 Scope: portal case payments. Consultation bookings still use the manual flow.

@@ -6,7 +6,7 @@ import { Badge, Card, Container, Notice, PageHero } from "@/components/ui";
 import { countryLabel, getStudyDestinations, getStudyScholarships } from "@/lib/study";
 
 export const metadata: Metadata = { title: "Fully Funded Scholarships for Pakistani Students", description: "Scholarships that the provider itself describes as fully funded, with the benefits listed on the official page.", alternates: { canonical: "/study-abroad/fully-funded-scholarships" } };
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export default async function FullyFundedPage() {
   const [dests, all] = await Promise.all([getStudyDestinations(), getStudyScholarships()]);

@@ -221,6 +221,7 @@ export interface Repo {
   getReport(): Promise<Report>;
   getStats(): Promise<Stats>;
 
+  createAdmin(row: { email: string; password_hash: string; role: Role }): Promise<AdminUser>;
   getAdminByEmail(email: string): Promise<AdminUser | null>;
   recordAdminLogin(id: string): Promise<void>;
   setAdminPassword(id: string, passwordHash: string): Promise<void>;

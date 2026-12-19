@@ -8,7 +8,7 @@ import { getStudyDestinations } from "@/lib/study";
 import { STUDY_REGIONS } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Study Destinations for Pakistani Students", description: "Study abroad destinations in Asia, the Middle East, Europe, North America and Oceania — official links, universities and scholarships for Pakistani students.", alternates: { canonical: "/study-abroad/destinations" } };
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export default async function DestinationsPage() {
   const all = await getStudyDestinations();

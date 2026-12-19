@@ -1,17 +1,18 @@
 # 360 Consultancy — 360consultancy.pk
 
-Next.js (App Router, TypeScript strict) + Supabase PostgreSQL, deployed on Vercel.
+Next.js (App Router, TypeScript strict) on Cloudflare Workers (OpenNext) with Cloudflare D1 (database) and R2 (private documents).
 Public visa-guidance site, booking-request workflow, manual bank-transfer payment verification, and a role-based admin dashboard.
 
 > **Paid bookings are OFF by default** (`SERVICES_ENABLED=false`, enforced server-side). Saving wizard leads is a separate flag, `LEADS_ENABLED=false` by default. Read `docs/LAUNCH_CHECKLIST.md` before enabling.
 
 ## Local development
 ```bash
-cp .env.example .env.local        # fill in values (see comments inside)
 npm install
-npm run dev                        # http://localhost:3000
+npm run db:migrate:local           # creates the local D1 database from d1/migrations
+cp .env.example .dev.vars          # secrets for local runs (SESSION_SECRET, ADMIN_BOOTSTRAP_*)
+npm run dev                        # http://localhost:3000 (uses local D1/R2)
 ```
-Without Supabase credentials the marketing site still renders (from built-in seed data); booking and admin need the database.
+`npm run preview` runs the real Cloudflare Worker build locally. See `docs/DEPLOYMENT.md` for production.
 
 ## Commands
 | Command | Purpose |
@@ -19,24 +20,22 @@ Without Supabase credentials the marketing site still renders (from built-in see
 | `npm run dev` | Dev server |
 | `npm run typecheck` | `tsc --noEmit` (strict) |
 | `npm test` | Vitest unit + integration tests |
-| `npm run build` | Production build |
+| `npm run build` | Plain Next.js build |
+| `npm run build:cf` | Cloudflare Worker build (`.open-next/`) |
+| `npm run deploy` | Build and deploy to Cloudflare |
+| `npm run db:migrate:local` / `db:migrate:remote` | Apply `d1/migrations` to the local / production D1 database |
 | `npm run check:bundle` | After build: fail if secrets/server modules appear in client JS |
-| `npm run gen:seed` | Regenerate `supabase/migrations/0002_seed.sql` from `src/data/seed.ts` |
-| `npm run create-admin -- you@example.com admin` | Create/reset an admin (prompts for password) |
 
-## Database (Supabase)
-1. Create a Supabase project (separate projects for **production** and **preview/staging**).
-2. Run `supabase/migrations/0001_init.sql`, `0002_seed.sql`, `0003_leads_scholarships.sql`, `0004_seed_scholarships.sql`, `0005_payment_events.sql` in order in the SQL editor (or `supabase db push`).
-3. Copy the project URL and **service_role** key into server-only env vars. Never prefix with `NEXT_PUBLIC_`.
-4. `SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… npm run create-admin -- you@example.com admin`
-
-RLS is enabled on every table; only active `services`/`countries` are anon-readable. All private data is accessed server-side with the service-role key.
+## Database (Cloudflare D1)
+Schema and seed data live in `d1/migrations/` (SQLite). Arrays/objects are stored as JSON text, booleans as 0/1, timestamps as ISO strings.
+The first admin is created by signing in once with `ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD` (see `docs/DEPLOYMENT.md`).
+All data access is server-side through `src/lib/repo/d1.ts`; there is no public database endpoint.
 
 ## Where things live
 - `src/lib/bookings.ts` — booking creation + admin state machine (pricing, payment verification, audit)
 - `src/lib/status.ts` — allowed transitions and role permissions
 - `src/lib/auth.ts`, `security.ts` — sessions, origin/CSRF check, body limits
-- `src/lib/repo/*` — persistence (Supabase + in-memory test repo)
+- `src/lib/repo/*` — persistence (Cloudflare D1 + in-memory test repo)
 - `src/lib/email.ts` — provider abstraction (disabled until credentials exist)
 - `src/data/seed.ts` — proposed services/fees (DB is the source of truth for prices)
 - `src/data/countries.ts` — country page content + official links (edit here; set `lastVerified` after checking sources)
@@ -57,13 +56,13 @@ Flow: client registers → opens a case → **pays the starting fee** (visa-guid
 - Fees for stages 1–2 come from the `services` table; stage 3 is the staff quote. Nothing is taken from the browser.
 - Uploads: PDF/JPG/PNG only (checked by file bytes), 4 MB each, 20 per case, private storage, served only via authenticated routes as attachments; staff downloads are audit-logged.
 - Admin: `/admin/cases` (list, filters), case page (verify payments, review documents, report + quote, record submission, cancel/refund), dashboard counters.
-- Local UI work without Supabase: `DEV_MEMORY_DB=true npm run dev` (in-memory data, dev admin `dev@example.com` / `dev-password-123`; disabled in production builds).
+- Local UI work without a database: `DEV_MEMORY_DB=true npm run dev` (in-memory data, dev admin `dev@example.com` / `dev-password-123`; disabled in production builds).
 
 ## Known limitations
 - No virus scanning of uploads; no self-service password reset or email verification (needs an email provider); no email notifications for case steps yet (clients see status in the portal, staff must contact them).
 - Uploads are limited to 4 MB because they pass through the server (serverless body limit); direct-to-storage signed uploads would allow larger files.
 - Status change + audit entry are not in one DB transaction.
-- Not verified against a real Supabase project or real storage; verified with in-memory data only.
+- Verified against SQLite (same engine as D1) and a local Cloudflare Worker; not yet against a live Cloudflare account.
 
 ## Not built yet
 Appointment calendar, analytics, a real payment-provider adapter, email notifications for case steps.

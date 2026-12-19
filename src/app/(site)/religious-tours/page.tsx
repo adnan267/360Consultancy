@@ -5,7 +5,7 @@ import { ButtonLink, Card, Container, Notice, PageHero } from "@/components/ui";
 import { RELIGIOUS_SUBCATEGORIES } from "@/data/religious";
 import { whatsappLink } from "@/lib/site";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Religious & Spiritual Tours",
   description: "Umrah, Hajj guidance, Makkah and Madinah ziyarat, Iraq and Iran ziyarat and other religious tours, with documents and official requirements explained.",

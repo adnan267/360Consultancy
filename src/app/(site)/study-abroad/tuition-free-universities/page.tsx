@@ -6,7 +6,7 @@ import { Card, Container, Notice, PageHero } from "@/components/ui";
 import { getStudyDestinations, getStudyScholarships, getUniversities } from "@/lib/study";
 
 export const metadata: Metadata = { title: "Tuition-Free Universities & Programs", description: "Universities and programmes whose official sources state that tuition is free, and how to check before you apply.", alternates: { canonical: "/study-abroad/tuition-free-universities" } };
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export default async function TuitionFreePage() {
   const [dests, unis, schol] = await Promise.all([getStudyDestinations(), getUniversities(), getStudyScholarships()]);

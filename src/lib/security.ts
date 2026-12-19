@@ -1,7 +1,9 @@
 import { siteUrl } from "./env";
 
-/** Best-effort client IP behind Vercel's proxy. Used only for rate-limit keys. */
+/** Best-effort client IP behind Cloudflare. CF-Connecting-IP is set by Cloudflare itself and cannot be forged by the visitor. Used only for rate-limit keys. */
 export function clientIp(req: Request): string {
+  const cf = req.headers.get("cf-connecting-ip")?.trim();
+  if (cf) return cf;
   const fwd = req.headers.get("x-forwarded-for");
   const first = fwd?.split(",")[0]?.trim();
   return first || req.headers.get("x-real-ip") || "unknown";
@@ -21,8 +23,6 @@ export function isSameOrigin(req: Request): boolean {
     // The browser sets Origin and a cross-site page cannot forge it, so Origin must match the Host the request
     // actually arrived on. This also covers the apex/www pair of the production domain.
     if (host) allowed.add(host);
-    const fwdHost = req.headers.get("x-forwarded-host");
-    if (fwdHost && process.env.VERCEL_ENV === "preview") allowed.add(fwdHost);
     return allowed.has(o.host);
   } catch {
     return false;

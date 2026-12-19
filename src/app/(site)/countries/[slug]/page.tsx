@@ -10,7 +10,7 @@ import { Badge, ButtonLink, Card, Container, Notice, PageHero } from "@/componen
 import { getDestinationCountries, getPublicScholarships, getPublicServices } from "@/lib/catalog";
 import { servicesEnabled } from "@/lib/env";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {

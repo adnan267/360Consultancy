@@ -8,7 +8,7 @@ import { ENTRY_AS_OF, ENTRY_SOURCES, ETA_LIST, EVISA_LIST, ON_ARRIVAL_LIST, VISA
 import { getDirectoryCountries } from "@/lib/catalog";
 import type { Country } from "@/lib/types";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "E-visa & Visa-free Destinations",
   description: "Destinations reported to offer e-visas, visa-free, on-arrival or electronic-authorisation entry to Pakistani passport holders, with official links.",

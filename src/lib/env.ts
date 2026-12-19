@@ -23,14 +23,6 @@ export function siteUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_URL || "https://360consultancy.pk").replace(/\/$/, "");
 }
 
-export function supabaseConfig(): { url: string; serviceKey: string } | null {
-  const url = process.env.SUPABASE_URL?.trim();
-  // Prefer the new-style secret key (sb_secret_...), fall back to the legacy service_role JWT.
-  const serviceKey = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)?.trim();
-  if (!url || !serviceKey) return null;
-  return { url, serviceKey };
-}
-
 export function sessionSecret(): Uint8Array {
   const s = process.env.SESSION_SECRET;
   if (!s || s.length < 32) {

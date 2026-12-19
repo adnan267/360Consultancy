@@ -18,7 +18,7 @@ const steps = [
   ["Understand the student-visa process", "Visa rules change and decisions are made only by the relevant authority. We point you to official guidance."],
 ];
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export default function StudyAbroadPage() {
   return (

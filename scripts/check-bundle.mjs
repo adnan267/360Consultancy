@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const root = ".next/static";
-const forbidden = ["SUPABASE_SERVICE_ROLE_KEY", "SESSION_SECRET", "service_role", "BANK_ACCOUNT_NUMBER", "BANK_IBAN", "RESEND_API_KEY", "bcryptjs", "password_hash"];
+const forbidden = ["SESSION_SECRET", "service_role", "BANK_ACCOUNT_NUMBER", "BANK_IBAN", "RESEND_API_KEY", "bcryptjs", "password_hash"];
 const hits = [];
 let files = 0;
 (function walk(d) {

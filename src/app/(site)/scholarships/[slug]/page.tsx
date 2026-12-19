@@ -8,7 +8,7 @@ import { Badge, Container, PageHero } from "@/components/ui";
 import { countryLabel, getStudyDestinations, getStudyScholarship, LEVEL_LABEL } from "@/lib/study";
 import { FUNDING_LABEL } from "@/lib/types";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const s = await getStudyScholarship((await params).slug);
   if (!s) return {};

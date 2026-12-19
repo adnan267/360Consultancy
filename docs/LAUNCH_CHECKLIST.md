@@ -19,11 +19,11 @@ Keep `SERVICES_ENABLED=false` until **every item in section A** is done.
 - [ ] Transparent/vector logo: only the raster logo was supplied. Header uses it on white; the footer places it on a white panel. Supply the source file for a true transparent/SVG version.
 
 ## C. Technical
-- [ ] Supabase production project + migrations 0001–0019 applied; RLS verified (anon key cannot read `bookings`).
+- [ ] Cloudflare D1 database + R2 bucket created, `d1/migrations` applied; confirm there is no public route to the database or bucket.
 - [ ] `create-admin` run; sign-in tested; strong unique password.
 - [ ] `SESSION_SECRET` set (≥32 random chars) in Production.
 - [ ] `BANK_*` set; email provider credentials set and a real test email received (provider adapter is untested against the live API).
-- [ ] Domain DNS configured with the exact records Vercel shows; HTTPS active.
+- [ ] Domain added to Cloudflare and attached as a custom domain on the Worker; HTTPS active.
 - [ ] Backup + restore rehearsed (docs/OPERATIONS.md).
 - [ ] Full test booking in Preview: request → accept → under review → verify → confirm → cancel → refund.
 - [ ] Wizard lead saving: keep `LEADS_ENABLED=false` until the privacy policy is final; then enable and test one lead end to end. Schedule `purge_expired_leads()` per OPERATIONS.md.
@@ -31,5 +31,5 @@ Keep `SERVICES_ENABLED=false` until **every item in section A** is done.
 - [ ] Consider adding Cloudflare Turnstile/hCaptcha if spam appears (honeypot + rate limits only today).
 - [ ] Online payments: only after a provider approves the business — write its adapter, test with the provider's sandbox, then set `PAYMENT_PROVIDER`. Until then keep it blank.
 - [ ] Client portal: confirm with counsel that handling client documents and *submitting applications on clients' behalf* is permitted for your registration; finalise the Privacy Policy section on uploaded documents and the retention period; confirm the 3 stage fees and the refund rules per stage in the Refund Policy.
-- [ ] Portal: on a Supabase **staging** project run the full flow (register → pay → upload → review → quote → submit) with fake data and confirm the `case-documents` bucket is private. Then set `PORTAL_ENABLED=true`.
+- [ ] Portal: on a Cloudflare **staging** Worker with its own D1 database run the full flow (register → pay → upload → review → quote → submit) with fake data and confirm the `case-documents` bucket is private. Then set `PORTAL_ENABLED=true`.
 - [ ] Decide how clients are told about case steps (email provider not configured) and how password resets are handled.

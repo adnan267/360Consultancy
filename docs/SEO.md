@@ -6,12 +6,12 @@
 - JSON-LD: Organization/ProfessionalService + WebSite (home), BreadcrumbList on destination, university, scholarship and religious-tour pages, CollegeOrUniversity on university pages, FAQ and Article where they already existed.
 - Default share card (`opengraph-image`), `en_PK` locale, large image previews allowed.
 - Short unique titles (about 50–60 characters) and descriptions on all study pages; one H1 per page.
-- Search Console / Bing verification: set `NEXT_PUBLIC_GSC_VERIFICATION` and `NEXT_PUBLIC_BING_VERIFICATION` in Vercel, then redeploy.
+- Search Console / Bing verification: set `NEXT_PUBLIC_GSC_VERIFICATION` and `NEXT_PUBLIC_BING_VERIFICATION` as a Cloudflare build variable, then redeploy.
 
 ## You do (one-time, 1–2 hours)
 1. Google Search Console → add `https://360consultancy.pk` (domain property) → submit `https://360consultancy.pk/sitemap.xml`. Repeat in Bing Webmaster Tools (can import from GSC).
 2. Google Business Profile: category "Visa consultant" / "Educational consultant", phone +92 339 0394041, hours, service area, photos, then ask real clients for reviews. Keep Name/Address/Phone identical everywhere.
-3. Add real social profile links in Vercel env (`NEXT_PUBLIC_SOCIAL_*`) so they appear in the schema `sameAs`.
+3. Add real social profile links as Cloudflare build variables (`NEXT_PUBLIC_SOCIAL_*`) so they appear in the schema `sameAs`.
 4. After a week, check Search Console → Pages (indexing errors) and Core Web Vitals.
 
 ## Off-page (ongoing)

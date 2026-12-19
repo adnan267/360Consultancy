@@ -5,7 +5,7 @@ import type { Case, CaseDeliverable, CaseDetail, CaseDocument, CaseListRow, Case
 import type { ServicePatch } from "../validation";
 import { DuplicateEmailError, DuplicateReferenceError, type CasePatch, type CasePaymentPatch, type CaseStats, type NewCaseRow, type NewClientRow, type NewDeliverableRow, type NewDocumentRow, type NewBookingRow, type NewLeadRow, type NewPaymentEventRow, type Report, type PaymentPatch, type Repo, type Stats } from "./types";
 
-/** In-memory repository: used by tests and for local UI work without Supabase. */
+/** In-memory repository: used by tests and for local UI work without a database. */
 export class MemoryRepo implements Repo {
   services: Service[] = SEED_SERVICES.map((s) => ({ ...s }));
   countries: Country[] = SEED_COUNTRIES.map((c) => ({ ...c }));
@@ -529,6 +529,11 @@ export class MemoryRepo implements Repo {
     if (!r) return null;
     r.status = status; r.handled_at = new Date().toISOString();
     return { ...r };
+  }
+  async createAdmin(row: { email: string; password_hash: string; role: AdminUser["role"] }) {
+    const a: AdminUser = { id: randomUUID(), email: row.email.toLowerCase(), password_hash: row.password_hash, role: row.role, is_active: true };
+    this.admins.push(a);
+    return a;
   }
   async listAdmins() { return this.admins.map((a) => ({ id: a.id, email: a.email, role: a.role, is_active: a.is_active, last_login_at: null, created_at: "" })); }
   async getAdminById(id: string) { const a = (await this.listAdmins()).find((x) => x.id === id); return a ?? null; }
